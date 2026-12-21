@@ -1,0 +1,62 @@
+name: Update Ssalmeok Radar (Daily Auto Scan & Deploy)
+
+on:
+  schedule:
+    # 08:30 KST (23:30 UTC 전일) — 경품·설문·공공RSS 메인 스캔
+    - cron: "30 23 * * *"
+    # 10:30 KST (01:30 UTC) — 수원/배송 체험단·쿠폰 스캔
+    - cron: "30 1 * * *"
+    # 18:00 KST (09:00 UTC) — 저녁 마감 임박·선착순 보충 스캔
+    - cron: "0 9 * * *"
+  workflow_dispatch:
+  push:
+    branches: ["main"]
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: "pages"
+  cancel-in-progress: true
+
+jobs:
+  scan-and-build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: "pip"
+
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+
+      - name: Run 60-source live scan and build static PWA (dist/)
+        env:
+          NAVER_CLIENT_ID: ${{ secrets.NAVER_CLIENT_ID }}
+          NAVER_CLIENT_SECRET: ${{ secrets.NAVER_CLIENT_SECRET }}
+          KAKAO_REST_API_KEY: ${{ secrets.KAKAO_REST_API_KEY }}
+          RADAR_REGIONS: ${{ vars.RADAR_REGIONS || '수원,광교,영통,인계동,수원역,망포,호매실,행궁동' }}
+        run: python3 export_muse.py --scan --out-dir dist
+
+      - name: Upload GitHub Pages artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: dist
+
+  deploy:
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    runs-on: ubuntu-latest
+    needs: scan-and-build
+    steps:
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4

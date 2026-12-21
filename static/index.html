@@ -1,0 +1,1682 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#05090c" id="metaThemeColor" />
+  <link rel="manifest" href="/manifest.json" />
+  <title>쌀먹 레이더 · Ssalmeok Radar</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Hahmlet:wght@500;700&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard/dist/web/static/pretendard.min.css" />
+  <style>
+    :root {
+      --bg: #050a0e;
+      --surface: #0d1720;
+      --surface-2: #152330;
+      --border: rgba(62, 240, 162, 0.2);
+      --border-strong: rgba(62, 240, 162, 0.45);
+      --text: #f1fbf6;
+      --text-sub: #b8d2c7;
+      --text-muted: #84a497;
+      --accent: #3ef0a2;
+      --accent-ink: #042116;
+      --accent-soft: rgba(62, 240, 162, 0.15);
+      --amber: #fcd34d;
+      --amber-soft: rgba(252, 211, 77, 0.16);
+      --red: #fca5a5;
+      --red-strong: #f87171;
+      --red-soft: rgba(248, 113, 113, 0.18);
+      --blue: #93c5fd;
+      --blue-soft: rgba(96, 165, 250, 0.17);
+      --mono: "JetBrains Mono", ui-monospace, monospace;
+      --sans: "Pretendard", -apple-system, BlinkMacSystemFont, sans-serif;
+      --serif: "Hahmlet", Georgia, serif;
+    }
+
+    body.mode-notes {
+      --bg: #f4ecdd;
+      --surface: #fcf8ef;
+      --surface-2: #eee3cd;
+      --border: rgba(43, 37, 25, 0.18);
+      --border-strong: rgba(200, 68, 44, 0.5);
+      --text: #231d13;
+      --text-sub: #574b3a;
+      --text-muted: #786a56;
+      --accent: #c8442c;
+      --accent-ink: #ffffff;
+      --accent-soft: rgba(200, 68, 44, 0.12);
+      --green-win: #15734b;
+      --green-win-soft: rgba(21, 115, 75, 0.14);
+    }
+
+    body.mode-notes.paper-dark {
+      --bg: #16120e;
+      --surface: #221c16;
+      --surface-2: #2e261e;
+      --border: rgba(244, 236, 221, 0.18);
+      --border-strong: rgba(235, 114, 90, 0.55);
+      --text: #f7efe2;
+      --text-sub: #cfc2b2;
+      --text-muted: #9e8f7e;
+      --accent: #f0765e;
+      --accent-ink: #1a0f0c;
+      --accent-soft: rgba(240, 118, 94, 0.18);
+      --green-win: #4ade80;
+      --green-win-soft: rgba(74, 222, 128, 0.16);
+    }
+
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    html, body {
+      margin: 0; padding: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--sans);
+      font-size: 15px;
+      line-height: 1.5;
+      min-height: 100vh;
+      transition: background 0.22s ease, color 0.22s ease;
+    }
+
+    .app-shell {
+      max-width: 860px;
+      margin: 0 auto;
+      padding: 12px 16px 100px;
+    }
+
+    /* Sticky Top Tabs */
+    .top-bar {
+      position: sticky; top: 0; z-index: 40;
+      background: color-mix(in srgb, var(--bg) 92%, transparent);
+      backdrop-filter: blur(14px);
+      padding: 10px 0 12px;
+      margin-bottom: 12px;
+      border-bottom: 1px solid var(--border);
+    }
+    .tab-group { display: flex; gap: 8px; }
+    .tab-btn {
+      flex: 1;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text-sub);
+      border-radius: 13px;
+      padding: 10px 12px;
+      font-family: var(--sans);
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex; align-items: center; justify-content: center; gap: 7px;
+      transition: all 0.16s ease;
+    }
+    .tab-btn:hover { border-color: var(--border-strong); color: var(--text); }
+    .tab-btn.active {
+      background: var(--accent-soft);
+      border-color: var(--accent);
+      color: var(--accent);
+      box-shadow: 0 0 16px color-mix(in srgb, var(--accent) 18%, transparent);
+    }
+    .tab-badge {
+      font-family: var(--mono);
+      font-size: 11.5px; font-weight: 700;
+      padding: 1px 7px;
+      border-radius: 99px;
+      background: color-mix(in srgb, var(--accent) 20%, transparent);
+    }
+
+    /* Radar HUD */
+    .radar-hud {
+      border: 1px solid var(--border-strong);
+      background: radial-gradient(circle at 88% 35%, rgba(62, 240, 162, 0.11), transparent 52%), var(--surface);
+      border-radius: 18px;
+      padding: 18px 20px;
+      margin-bottom: 14px;
+    }
+    .radar-grid { display: flex; align-items: center; justify-content: space-between; gap: 18px; }
+    .hud-left { flex: 1; min-width: 0; }
+    .hud-eyebrow {
+      font-family: var(--mono);
+      font-size: 11.5px; font-weight: 600;
+      color: var(--accent);
+      letter-spacing: 0.06em;
+      display: flex; align-items: center; gap: 8px;
+      margin-bottom: 6px;
+    }
+    .pulse-dot {
+      width: 8px; height: 8px; border-radius: 50%;
+      background: var(--accent);
+      box-shadow: 0 0 8px var(--accent);
+      animation: pulse 1.8s infinite;
+    }
+    @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.35; } }
+    .hud-title { font-size: 22px; font-weight: 800; letter-spacing: -0.02em; margin: 0 0 8px; }
+    .hud-meta {
+      font-family: var(--mono);
+      font-size: 12.5px;
+      color: var(--text-sub);
+      display: flex; flex-wrap: wrap; gap: 12px;
+      margin-bottom: 12px;
+    }
+    .progress-wrap {
+      background: rgba(255,255,255,0.09);
+      border-radius: 99px;
+      height: 9px;
+      overflow: hidden;
+      margin-bottom: 7px;
+    }
+    .progress-fill {
+      height: 100%;
+      background: linear-gradient(90deg, #16a34a, #3ef0a2);
+      border-radius: 99px;
+      transition: width 0.35s ease;
+    }
+    .progress-label {
+      display: flex; justify-content: space-between;
+      font-family: var(--mono); font-size: 12px; color: var(--text-sub);
+    }
+
+    /* Radar Dish */
+    .radar-dish {
+      width: 92px; height: 92px; flex-shrink: 0;
+      border-radius: 50%;
+      position: relative; cursor: pointer;
+      border: 1.5px solid rgba(62, 240, 162, 0.45);
+      background:
+        repeating-radial-gradient(circle, transparent 0 14px, rgba(62, 240, 162, 0.16) 14px 15px),
+        linear-gradient(0deg, transparent 49.5%, rgba(62, 240, 162, 0.18) 50%, transparent 50.5%),
+        linear-gradient(90deg, transparent 49.5%, rgba(62, 240, 162, 0.18) 50%, transparent 50.5%),
+        #050d12;
+      overflow: hidden;
+    }
+    .radar-sweep {
+      position: absolute; inset: 0; border-radius: 50%;
+      background: conic-gradient(from 0deg, rgba(62, 240, 162, 0.5) 0deg, rgba(62, 240, 162, 0.08) 55deg, transparent 90deg);
+      animation: spin 3.2s linear infinite;
+    }
+    .radar-dish.scanning .radar-sweep { animation-duration: 0.85s; }
+    .blip {
+      position: absolute; width: 5px; height: 5px; border-radius: 50%;
+      background: var(--accent); box-shadow: 0 0 6px var(--accent);
+    }
+    @keyframes spin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+
+    /* Filters & Controls */
+    .filter-bar { display: flex; flex-direction: column; gap: 9px; margin-bottom: 12px; }
+    .chip-row {
+      display: flex; gap: 7px; overflow-x: auto; padding-bottom: 2px;
+      scrollbar-width: none;
+    }
+    .chip-row::-webkit-scrollbar { display: none; }
+    .chip {
+      flex-shrink: 0;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text-sub);
+      border-radius: 99px;
+      padding: 7px 13px;
+      font-size: 13px; font-weight: 600;
+      cursor: pointer;
+      font-family: var(--sans);
+      display: inline-flex; align-items: center; gap: 5px;
+      transition: all 0.14s;
+    }
+    .chip:hover { border-color: var(--border-strong); color: var(--text); }
+    .chip.active {
+      background: var(--accent-soft);
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+    .chip-cnt {
+      font-family: var(--mono); font-size: 11px; opacity: 0.85;
+    }
+
+    .search-row { display: flex; gap: 8px; flex-wrap: wrap; }
+    .search-input {
+      flex: 1; min-width: 180px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 11px;
+      padding: 10px 13px;
+      color: var(--text);
+      font-size: 14px;
+      font-family: var(--sans);
+      outline: none;
+    }
+    .search-input::placeholder { color: var(--text-muted); }
+    .search-input:focus { border-color: var(--accent); }
+
+    .result-toolbar {
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      margin-bottom: 10px; flex-wrap: wrap;
+      font-size: 13px; color: var(--text-sub);
+    }
+    .sort-select {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--text);
+      border-radius: 9px;
+      padding: 6px 10px;
+      font-size: 12.5px; font-family: var(--sans); font-weight: 600;
+      outline: none; cursor: pointer;
+    }
+
+    /* Buttons */
+    .btn {
+      border: 1px solid var(--border-strong);
+      background: var(--accent-soft);
+      color: var(--accent);
+      border-radius: 11px;
+      padding: 9px 14px;
+      font-size: 13px; font-weight: 700;
+      cursor: pointer;
+      font-family: var(--sans);
+      display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+      white-space: nowrap;
+      transition: transform 0.12s, background 0.15s;
+    }
+    .btn:hover { background: color-mix(in srgb, var(--accent) 24%, transparent); }
+    .btn:active { transform: scale(0.97); }
+    .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+    .btn-solid {
+      background: var(--accent);
+      color: var(--accent-ink);
+      border-color: var(--accent);
+    }
+    .btn-solid:hover { opacity: 0.92; background: var(--accent); }
+    .btn-ghost {
+      background: var(--surface);
+      border-color: var(--border);
+      color: var(--text-sub);
+    }
+    .btn-ghost:hover { border-color: var(--border-strong); color: var(--text); background: var(--surface-2); }
+    .btn-danger {
+      background: var(--red-soft);
+      border-color: rgba(248, 113, 113, 0.45);
+      color: var(--red);
+    }
+
+    /* Event Cards */
+    .card-list { display: flex; flex-direction: column; gap: 11px; }
+    .radar-card {
+      position: relative;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 16px 18px;
+      transition: border-color 0.15s, opacity 0.2s;
+    }
+    .radar-card:hover { border-color: var(--border-strong); }
+    .radar-card.applied {
+      opacity: 0.72;
+      border-color: rgba(62, 240, 162, 0.42);
+      background: linear-gradient(135deg, rgba(62, 240, 162, 0.07), var(--surface));
+    }
+    .stamp-applied {
+      display: none;
+      position: absolute;
+      top: 14px; right: 16px;
+      border: 2.5px solid var(--accent);
+      color: var(--accent);
+      font-family: var(--mono);
+      font-size: 12px; font-weight: 800;
+      padding: 3px 10px;
+      border-radius: 7px;
+      transform: rotate(-8deg);
+      letter-spacing: 0.08em;
+      background: rgba(5, 10, 14, 0.9);
+      pointer-events: none;
+    }
+    .radar-card.applied .stamp-applied { display: block; }
+
+    .card-top {
+      display: flex; flex-wrap: wrap; align-items: center; gap: 6px;
+      margin-bottom: 9px;
+      padding-right: 76px;
+    }
+    .tag {
+      font-family: var(--mono);
+      font-size: 11.5px; font-weight: 700;
+      padding: 3px 8px; border-radius: 7px;
+      border: 1px solid transparent;
+    }
+    .tag-dday { background: var(--red-soft); color: var(--red); border-color: rgba(248,113,113,0.45); }
+    .tag-urgent { background: var(--amber-soft); color: var(--amber); border-color: rgba(252,211,77,0.4); }
+    .tag-normal { background: var(--surface-2); color: var(--text-sub); border-color: rgba(255,255,255,0.08); }
+    .tag-kind { background: var(--accent-soft); color: var(--accent); }
+    .tag-exp { background: var(--blue-soft); color: var(--blue); }
+    .tag-warn { background: var(--amber-soft); color: var(--amber); }
+    .tag-multi { background: rgba(196, 181, 253, 0.18); color: #ddd6fe; }
+    .tag-opened { background: rgba(148, 163, 184, 0.18); color: #cbd5e1; }
+
+    .card-title {
+      font-size: 16.5px; font-weight: 700; line-height: 1.48;
+      margin: 0 0 9px;
+      color: var(--text);
+      word-break: keep-all;
+    }
+    .card-prize-row {
+      display: flex; flex-wrap: wrap; align-items: center; gap: 8px;
+      margin-bottom: 8px;
+    }
+    .prize-pill {
+      display: inline-flex; align-items: center; gap: 5px;
+      background: rgba(62, 240, 162, 0.1);
+      border: 1px solid rgba(62, 240, 162, 0.25);
+      color: #6ef7ba;
+      font-size: 13px; font-weight: 700;
+      padding: 3px 10px; border-radius: 8px;
+    }
+    .card-meta {
+      font-family: var(--mono); font-size: 12px; color: var(--text-sub);
+      display: flex; flex-wrap: wrap; gap: 12px;
+      margin-bottom: 10px;
+    }
+    .hint-box {
+      background: var(--surface-2);
+      border: 1px dashed var(--border-strong);
+      border-radius: 10px;
+      padding: 8px 12px;
+      font-size: 13px; color: var(--text);
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      margin-bottom: 11px;
+    }
+    .card-actions {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      flex-wrap: wrap;
+      padding-top: 10px;
+      border-top: 1px solid rgba(255,255,255,0.06);
+    }
+    .action-left, .action-right { display: flex; gap: 7px; align-items: center; flex-wrap: wrap; }
+    .mini-btn {
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text-sub);
+      border-radius: 9px;
+      padding: 7px 11px;
+      font-size: 12.5px; font-weight: 600;
+      cursor: pointer;
+      text-decoration: none;
+      display: inline-flex; align-items: center; gap: 5px;
+      transition: all 0.14s;
+    }
+    .mini-btn:hover { border-color: var(--accent); color: var(--text); }
+    .mini-btn.open-link {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: var(--accent-ink);
+      font-weight: 800;
+    }
+    .mini-btn.open-link:hover { opacity: 0.9; color: var(--accent-ink); }
+    .mini-btn.stamp-btn {
+      background: var(--accent-soft);
+      border-color: var(--border-strong);
+      color: var(--accent);
+      font-weight: 700;
+    }
+    .mini-btn.muted-act {
+      background: transparent;
+      border-color: rgba(255,255,255,0.1);
+      color: var(--text-muted);
+      font-size: 12px;
+      padding: 6px 9px;
+    }
+    .mini-btn.muted-act:hover { color: var(--red); border-color: rgba(248,113,113,0.4); }
+
+    .load-more-wrap { text-align: center; margin-top: 16px; }
+
+    /* ============================================================
+       TAB 2: PAPER TICKET NOTEBOOK
+       ============================================================ */
+    .note-header {
+      border: 1px solid var(--border);
+      background: var(--surface);
+      border-radius: 16px;
+      padding: 18px 20px;
+      margin-bottom: 14px;
+      box-shadow: 0 3px 16px rgba(43, 37, 25, 0.07);
+    }
+    .note-header-top {
+      display: flex; justify-content: space-between; align-items: flex-start; gap: 10px;
+      margin-bottom: 14px;
+    }
+    .note-title { font-family: var(--serif); font-size: 24px; font-weight: 700; margin: 0 0 4px; }
+    .note-sub { font-size: 13px; color: var(--text-sub); margin: 0; }
+    .note-stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 9px; }
+    .stat-box {
+      background: var(--surface-2);
+      border-radius: 11px;
+      padding: 10px;
+      text-align: center;
+    }
+    .stat-lbl { font-family: var(--mono); font-size: 11px; color: var(--text-muted); display: block; margin-bottom: 2px; }
+    .stat-val { font-family: var(--mono); font-size: 18px; font-weight: 700; }
+
+    .section-heading {
+      font-family: var(--mono);
+      font-size: 12.5px; font-weight: 700;
+      color: var(--text-sub);
+      letter-spacing: 0.05em;
+      margin: 20px 0 10px;
+      display: flex; align-items: center; gap: 8px;
+    }
+    .section-heading::after { content: ""; flex: 1; height: 1px; background: var(--border); }
+
+    .ticket-card {
+      position: relative;
+      background: var(--surface);
+      border: 1.5px solid var(--border);
+      border-radius: 14px;
+      padding: 16px 22px;
+      box-shadow: 0 2px 10px rgba(43, 37, 25, 0.06);
+      transition: transform 0.12s, opacity 0.2s;
+      overflow: hidden;
+    }
+    .ticket-card::before, .ticket-card::after {
+      content: "";
+      position: absolute;
+      top: 52%; transform: translateY(-50%);
+      width: 16px; height: 16px;
+      border-radius: 50%;
+      background: var(--bg);
+      box-shadow: inset 0 0 0 1.5px var(--border);
+    }
+    .ticket-card::before { left: -9px; }
+    .ticket-card::after { right: -9px; }
+    .ticket-card.res-lost { opacity: 0.56; }
+    .ticket-card.res-lost .ticket-title { text-decoration: line-through; }
+
+    .ticket-top {
+      display: flex; justify-content: space-between; align-items: center; gap: 8px;
+      margin-bottom: 8px;
+    }
+    .ticket-meta-mono { font-family: var(--mono); font-size: 12px; color: var(--text-muted); }
+    .result-badge {
+      font-family: var(--mono); font-size: 12px; font-weight: 700;
+      padding: 4px 11px; border-radius: 7px;
+      border: 1.5px solid; cursor: pointer;
+    }
+    .badge-pending { color: var(--accent); border-color: var(--accent); background: var(--accent-soft); }
+    .badge-won { color: var(--green-win); border-color: var(--green-win); background: var(--green-win-soft); }
+    .badge-lost { color: var(--text-muted); border-color: var(--border); background: var(--surface-2); }
+
+    .ticket-title {
+      font-family: var(--serif);
+      font-size: 17px; font-weight: 700; margin: 0 0 7px; line-height: 1.45;
+    }
+    .ticket-divider { border-top: 1.5px dashed var(--border); margin: 11px 0; }
+    .ticket-bottom {
+      display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap;
+      font-size: 13px; color: var(--text-sub);
+    }
+    body.mode-notes .mini-btn {
+      background: var(--surface-2);
+      border-color: var(--border);
+      color: var(--text);
+    }
+    body.mode-notes .mini-btn:hover { border-color: var(--accent); color: var(--accent); }
+
+    /* ============================================================
+       TAB 3: OPS & SETTINGS
+       ============================================================ */
+    .ops-panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 18px;
+      margin-bottom: 14px;
+    }
+    .ops-panel h3 {
+      margin: 0 0 12px; font-size: 16px; font-weight: 800;
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    }
+    .ops-btn-grid { display: flex; flex-wrap: wrap; gap: 8px; }
+    .ops-info-box {
+      margin-top: 12px;
+      padding: 10px 12px;
+      background: var(--surface-2);
+      border-radius: 10px;
+      font-family: var(--mono);
+      font-size: 12px;
+      line-height: 1.7;
+      color: var(--text-sub);
+    }
+
+    details.track-acc {
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      margin-bottom: 9px;
+      background: var(--surface-2);
+      overflow: hidden;
+    }
+    details.track-acc summary {
+      padding: 11px 14px;
+      cursor: pointer;
+      font-size: 13.5px; font-weight: 700;
+      color: var(--text);
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      list-style: none;
+    }
+    details.track-acc summary::-webkit-details-marker { display: none; }
+    details.track-acc[open] summary {
+      border-bottom: 1px solid var(--border);
+      color: var(--accent);
+    }
+    .source-row {
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      padding: 9px 14px;
+      border-bottom: 1px solid rgba(255,255,255,0.06);
+      font-size: 13px;
+    }
+    .source-row:last-child { border-bottom: none; }
+    .src-health {
+      font-family: var(--mono); font-size: 10.5px; font-weight: 700;
+      padding: 2px 6px; border-radius: 5px; margin-left: 5px;
+    }
+    .health-ok { background: var(--accent-soft); color: var(--accent); }
+    .health-degraded { background: var(--red-soft); color: var(--red); }
+
+    .form-grid { display: flex; flex-direction: column; gap: 12px; }
+    .field label {
+      display: block; font-size: 13px; font-weight: 600; color: var(--text-sub); margin-bottom: 5px;
+    }
+    .field input, .field select, .field textarea {
+      width: 100%;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+      color: var(--text);
+      font-size: 13.5px; font-family: var(--sans);
+      outline: none;
+    }
+    .field input:focus, .field select:focus, .field textarea:focus { border-color: var(--accent); }
+    .field input::placeholder, .field textarea::placeholder { color: var(--text-muted); }
+
+    /* Footer & Floating Scroll Top */
+    .app-footer {
+      margin-top: 24px;
+      padding: 18px;
+      border: 1px dashed var(--border);
+      border-radius: 15px;
+      text-align: center;
+      font-size: 13px;
+      color: var(--text-sub);
+    }
+    .footer-actions { display: flex; justify-content: center; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+
+    .scroll-top-btn {
+      position: fixed; right: 18px; bottom: 22px; z-index: 60;
+      width: 44px; height: 44px; border-radius: 50%;
+      border: 1.5px solid var(--accent);
+      background: var(--surface);
+      color: var(--accent);
+      font-size: 18px; font-weight: 800;
+      cursor: pointer;
+      box-shadow: 0 6px 20px rgba(0,0,0,0.35);
+      display: none; align-items: center; justify-content: center;
+    }
+    .scroll-top-btn.visible { display: flex; }
+
+    /* Modals & Toast */
+    .modal-backdrop {
+      position: fixed; inset: 0; z-index: 80;
+      background: rgba(0, 0, 0, 0.7);
+      backdrop-filter: blur(4px);
+      display: none; align-items: center; justify-content: center; padding: 16px;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal-box {
+      width: 100%; max-width: 480px;
+      background: var(--surface);
+      border: 1.5px solid var(--border-strong);
+      border-radius: 17px;
+      padding: 20px;
+      color: var(--text);
+      max-height: 90vh; overflow-y: auto;
+    }
+    .modal-box h3 { margin: 0 0 14px; font-size: 17px; }
+    .modal-footer { display: flex; justify-content: flex-end; gap: 8px; margin-top: 16px; }
+
+    .toast {
+      position: fixed; bottom: 22px; left: 50%; transform: translateX(-50%) translateY(96px);
+      z-index: 95;
+      background: #102430;
+      color: #f1fbf6;
+      border: 1.5px solid rgba(62, 240, 162, 0.6);
+      border-radius: 13px;
+      padding: 11px 16px;
+      font-size: 13.5px; font-weight: 600;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.48);
+      transition: transform 0.25s ease;
+      display: flex; align-items: center; gap: 10px;
+      max-width: 92vw;
+    }
+    .toast.show { transform: translateX(-50%) translateY(0); }
+
+    .hidden { display: none !important; }
+    .empty-state {
+      text-align: center; padding: 44px 18px; color: var(--text-sub);
+      border: 1px dashed var(--border); border-radius: 15px; font-size: 14px;
+    }
+
+    @media (max-width: 560px) {
+      .radar-dish { width: 72px; height: 72px; }
+      .note-stats { grid-template-columns: repeat(2, 1fr); }
+      .tab-btn { font-size: 13px; padding: 9px 8px; }
+    }
+  </style>
+</head>
+<body class="mode-radar">
+  <div class="app-shell">
+    <!-- Top Sticky Navigation -->
+    <div class="top-bar">
+      <div class="tab-group">
+        <button class="tab-btn active" data-tab="radar" onclick="switchTab('radar')">
+          📡 쌀먹 레이더 <span class="tab-badge" id="badgeRadar">0</span>
+        </button>
+        <button class="tab-btn" data-tab="notes" onclick="switchTab('notes')">
+          🎟 응모 노트 <span class="tab-badge" id="badgeNotes">0</span>
+        </button>
+        <button class="tab-btn" data-tab="ops" onclick="switchTab('ops')">
+          ⚙️ 원천·설정 <span class="tab-badge" id="badgeOps">60</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- ============================================================
+         VIEW 1: 오늘의 쌀먹 레이더 (Dark HUD)
+         ============================================================ -->
+    <section id="view-radar">
+      <div class="radar-hud">
+        <div class="radar-grid">
+          <div class="hud-left">
+            <div class="hud-eyebrow">
+              <span class="pulse-dot"></span>
+              <span id="hudScanTime">SCAN READY</span>
+              <span id="hudSourceHealth" style="margin-left:auto;"></span>
+            </div>
+            <h1 class="hud-title">오늘의 쌀먹 레이더</h1>
+            <div class="hud-meta">
+              <span id="hudDate">-</span>
+              <span id="hudSplit">경품·설문 0 · 체험단 0</span>
+              <span id="hudValue">미응모 추정 ₩0</span>
+            </div>
+            <div class="progress-wrap">
+              <div class="progress-fill" id="hudProgressBar" style="width:0%"></div>
+            </div>
+            <div class="progress-label">
+              <span id="hudProgressText">완료 0 / 0</span>
+              <span id="hudUrgentText">마감 임박 0건</span>
+            </div>
+          </div>
+          <div class="radar-dish" id="radarDish" title="클릭하면 즉시 스캔" onclick="triggerScan('all')">
+            <div class="radar-sweep"></div>
+            <div class="blip" style="top:24%;left:62%"></div>
+            <div class="blip" style="top:64%;left:32%"></div>
+            <div class="blip" style="top:46%;left:74%"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="filter-bar">
+        <div class="chip-row" id="statusChips">
+          <button class="chip active" data-val="all" onclick="setStatusFilter('all')">전체 <span class="chip-cnt" id="cntAll">0</span></button>
+          <button class="chip" data-val="urgent" onclick="setStatusFilter('urgent')">🔥 마감 임박(D-2) <span class="chip-cnt" id="cntUrgent">0</span></button>
+          <button class="chip" data-val="todo" onclick="setStatusFilter('todo')">안 한 것 <span class="chip-cnt" id="cntTodo">0</span></button>
+          <button class="chip" data-val="done" onclick="setStatusFilter('done')">완료 <span class="chip-cnt" id="cntDone">0</span></button>
+        </div>
+        <div class="chip-row" id="kindChips">
+          <button class="chip active" data-val="all" onclick="setKindFilter('all')">전체 유형</button>
+          <button class="chip" data-val="경품·설문" onclick="setKindFilter('경품·설문')">🎁 경품·설문 <span class="chip-cnt" id="cntPrize">0</span></button>
+          <button class="chip" data-val="체험단" onclick="setKindFilter('체험단')">🍽 체험단(수원·배송) <span class="chip-cnt" id="cntExp">0</span></button>
+          <button class="chip" data-val="forms_only" onclick="setKindFilter('forms_only')">📋 구글·네이버폼만 <span class="chip-cnt" id="cntForms">0</span></button>
+          <button class="chip" data-val="no_sns" onclick="setKindFilter('no_sns')">🛡 SNS조건 제외 <span class="chip-cnt" id="cntNoSns">0</span></button>
+          <button class="chip" data-val="has_hint" onclick="setKindFilter('has_hint')">💡 정답·팁 포함 <span class="chip-cnt" id="cntHint">0</span></button>
+        </div>
+        <div class="search-row">
+          <input class="search-input" id="radarSearch" placeholder="경품, 제목, 출처, 수원 지역 검색..." oninput="resetPageAndRender()" />
+          <button class="btn btn-solid" id="btnQuickScan" onclick="triggerScan('all')">⟳ 스캔</button>
+          <button class="btn btn-ghost" onclick="openDirectModal()">+ 링크 추가</button>
+        </div>
+      </div>
+
+      <div class="result-toolbar">
+        <div>
+          <strong id="resultCountText">표시 중 0건</strong>
+          <button class="mini-btn muted-act hidden" id="btnResetFilters" onclick="resetFilters()" style="margin-left:8px;">✕ 필터 초기화</button>
+        </div>
+        <select class="sort-select" id="radarSort" onchange="resetPageAndRender()">
+          <option value="recommend">정렬: 추천순 (경품·마감 우선)</option>
+          <option value="due">정렬: 마감 임박순</option>
+          <option value="confidence">정렬: 신뢰도 높은순</option>
+          <option value="value">정렬: 추정 경품가치순</option>
+        </select>
+      </div>
+
+      <div class="card-list" id="radarList"></div>
+      <div class="load-more-wrap hidden" id="loadMoreWrap">
+        <button class="btn btn-ghost" id="btnLoadMore" onclick="loadMoreRadar()">더 보기</button>
+      </div>
+
+      <div class="app-footer">
+        <div>🛡 <strong>로그인·본인인증·결제 없이 끝나는 것만</strong> 우선 스캔 · 폼 제출은 원 사이트에서 직접 진행</div>
+        <div class="footer-actions">
+          <button class="btn" onclick="triggerScan('all')">📡 지금 전수 스캔 요청</button>
+          <button class="btn btn-ghost" onclick="openDirectModal()">🔗 링크 직접 추가</button>
+          <button class="btn btn-ghost" onclick="pushBriefing()">✈️ 텔레그램 브리핑 전송</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================================================
+         VIEW 2: 응모 노트 (Paper Ticket Notebook)
+         ============================================================ -->
+    <section id="view-notes" class="hidden">
+      <div class="note-header">
+        <div class="note-header-top">
+          <div>
+            <h1 class="note-title">응모 노트</h1>
+            <p class="note-sub">상태 뱃지를 눌러 대기 → 당첨 → 낙첨 순환 · 레이더 '응모 완료' 시 자동 발행</p>
+          </div>
+          <div style="display:flex;gap:7px;">
+            <button class="btn btn-ghost" onclick="togglePaperDark()" title="종이 다크모드 전환">🌓</button>
+            <button class="btn btn-solid" onclick="openTicketModal()">+ 응모 추가</button>
+          </div>
+        </div>
+        <div class="note-stats">
+          <div class="stat-box"><span class="stat-lbl">APPLIED</span><span class="stat-val" id="ntTotal">0</span></div>
+          <div class="stat-box"><span class="stat-lbl">대기</span><span class="stat-val" id="ntPending">0</span></div>
+          <div class="stat-box"><span class="stat-lbl">당첨 (당첨률)</span><span class="stat-val" id="ntWon" style="color:var(--green-win)">0</span></div>
+          <div class="stat-box"><span class="stat-lbl">당첨 누적</span><span class="stat-val" id="ntWonVal">₩0</span></div>
+        </div>
+      </div>
+
+      <div class="chip-row" id="noteFilterChips" style="margin-bottom:12px;">
+        <button class="chip active" data-val="all" onclick="setNoteFilter('all')">전체</button>
+        <button class="chip" data-val="pending" onclick="setNoteFilter('pending')">대기 중</button>
+        <button class="chip" data-val="won" onclick="setNoteFilter('won')">🎉 당첨</button>
+        <button class="chip" data-val="lost" onclick="setNoteFilter('lost')">낙첨</button>
+      </div>
+
+      <div id="notesContainer"></div>
+
+      <div class="app-footer">
+        <div>🎟 실제 제출을 마친 것만 티켓으로 보관 · 발표일 D-Day 오전 09:00 텔레그램 알림</div>
+        <div class="footer-actions">
+          <button class="btn btn-solid" onclick="openTicketModal()">+ 응모한 것 추가</button>
+          <button class="btn btn-ghost" onclick="pushReminders()">🔔 오늘 발표 알림 보내기</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================================================
+         VIEW 3: 원천 현황 & 설정 (Radar Ops)
+         ============================================================ -->
+    <section id="view-ops" class="hidden">
+      <div class="ops-panel">
+        <h3>📡 스캔 오케스트레이터 <span class="tab-badge" id="opsRunBadge">대기</span></h3>
+        <div class="ops-btn-grid">
+          <button class="btn btn-solid" onclick="triggerScan('all')">전체 전수 스캔 (60개 원천)</button>
+          <button class="btn btn-ghost" onclick="triggerScan('morning_prize')">08:30 경품·설문·공공RSS</button>
+          <button class="btn btn-ghost" onclick="triggerScan('mid_exp')">10:30 수원/배송 체험단</button>
+          <button class="btn btn-ghost" onclick="triggerScan('cleanup')">07:30 마감 정리</button>
+          <button class="btn btn-ghost" onclick="pushBriefing()">✈️ 텔레그램 브리핑</button>
+        </div>
+        <div class="ops-info-box" id="opsScheduleBox"></div>
+      </div>
+
+      <div class="ops-panel">
+        <h3>🌐 수집 원천 레지스트리 <span class="tab-badge" id="opsApiBadge">무키 58개 가동</span></h3>
+        <input class="search-input" id="sourceSearch" placeholder="원천 이름 검색 (예: 수원, 이벤트코리아, 포블로그)..." oninput="renderSources()" style="margin-bottom:10px;width:100%;" />
+        <div id="opsSources"></div>
+        <div style="margin-top:12px;display:flex;gap:8px;flex-wrap:wrap;">
+          <input class="search-input" id="customBlogId" placeholder="커스텀 네이버 블로그 ID 추가 (예: suwonloves)" />
+          <input class="search-input" id="customBlogName" placeholder="표시 이름 (예: 수원시청)" style="max-width:200px;" />
+          <button class="btn" onclick="addCustomBlog()">+ RSS 추가</button>
+        </div>
+      </div>
+
+      <div class="ops-panel">
+        <h3>⚙️ 필터 · 지역 · 검색 API · 텔레그램 설정</h3>
+        <div class="form-grid">
+          <div class="field">
+            <label>체험단 대상 지역 (쉼표 구분 — 전국 배송형·제품형은 자동 포함)</label>
+            <input id="setRegions" />
+          </div>
+          <div class="field">
+            <label>제외 키워드 (쉼표 구분)</label>
+            <input id="setExclude" />
+          </div>
+          <div class="field" style="display:flex;gap:16px;flex-wrap:wrap;">
+            <label style="display:flex;align-items:center;gap:7px;cursor:pointer;color:var(--text);">
+              <input type="checkbox" id="setAutoTicket" style="width:auto;" /> 레이더 '응모 완료' 시 응모 노트 자동 발행
+            </label>
+            <label style="display:flex;align-items:center;gap:7px;cursor:pointer;color:var(--text);">
+              <input type="checkbox" id="setTgEnabled" style="width:auto;" /> 텔레그램(@Geminishkbot) 알림 사용
+            </label>
+          </div>
+          <div class="field">
+            <label>텔레그램 Chat ID (로컬 서버 실행 시 설정)</label>
+            <input id="setTgChat" placeholder="예: 본인 텔레그램 chat_id 또는 @username" />
+          </div>
+          <div class="field">
+            <label>네이버 오픈 API Client ID (선택 — 입력 시 25,000회/일 다이렉트폼 검색 활성화)</label>
+            <input id="setNaverId" placeholder="비워두면 58개 무키 원천으로 동작" />
+          </div>
+          <div class="field">
+            <label>네이버 오픈 API Client Secret (선택)</label>
+            <input id="setNaverSecret" type="password" placeholder="비워두면 생략" />
+          </div>
+          <div class="field">
+            <label>카카오 검색 REST API Key (선택)</label>
+            <input id="setKakaoKey" type="password" placeholder="비워두면 생략" />
+          </div>
+          <div>
+            <button class="btn btn-solid" onclick="saveSettings()">💾 설정 저장</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="ops-panel">
+        <details class="track-acc" style="margin:0;border:none;background:transparent;">
+          <summary style="padding:0 0 8px;">
+            <span>🧹 제외·마감·신고 항목 검수 (오탐 시 1탭 복구)</span>
+            <span class="tab-badge" id="badgeRejected">0</span>
+          </summary>
+          <div id="opsRejected" style="font-size:13px;color:var(--text-sub);padding-top:8px;">불러오는 중...</div>
+        </details>
+      </div>
+
+      <div class="ops-panel">
+        <h3>📊 월간 쌀먹 리포트</h3>
+        <div id="opsMonthly" class="ops-info-box" style="margin-top:0;"></div>
+      </div>
+    </section>
+  </div>
+
+  <!-- Floating Scroll To Top -->
+  <button class="scroll-top-btn" id="scrollTopBtn" onclick="window.scrollTo({top:0,behavior:'smooth'})" title="맨 위로">↑</button>
+
+  <!-- Direct URL Modal -->
+  <div class="modal-backdrop" id="directModal" onclick="if(event.target===this)closeModals()">
+    <div class="modal-box">
+      <h3>🔗 링크 직접 추가 (즉시 검증·등록)</h3>
+      <div class="form-grid">
+        <div class="field">
+          <label>이벤트 / 구글폼 / 네이버폼 URL *</label>
+          <input id="dirUrl" placeholder="https://docs.google.com/forms/..." />
+        </div>
+        <div class="field">
+          <label>구분</label>
+          <select id="dirKind">
+            <option value="경품·설문">경품·설문</option>
+            <option value="체험단">체험단</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>제목 (비워두면 페이지에서 자동 추출)</label>
+          <input id="dirTitle" placeholder="자동 추출" />
+        </div>
+        <div class="field">
+          <label>경품 / 힌트·정답 (선택)</label>
+          <input id="dirHint" placeholder="예: 스타벅스 아아 · 정답: 수원화성" />
+        </div>
+        <div class="field">
+          <label>마감일 (선택)</label>
+          <input id="dirDue" type="date" />
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-ghost" onclick="closeModals()">취소</button>
+        <button class="btn btn-solid" id="btnSubmitDirect" onclick="submitDirectUrl()">분석 후 등록</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Ticket Modal -->
+  <div class="modal-backdrop" id="ticketModal" onclick="if(event.target===this)closeModals()">
+    <div class="modal-box">
+      <h3 id="tkModalTitle">🎟 응모 티켓 추가</h3>
+      <input type="hidden" id="tkEditId" />
+      <div class="form-grid">
+        <div class="field"><label>이벤트 제목 *</label><input id="tkTitle" /></div>
+        <div class="field"><label>경품</label><input id="tkPrize" placeholder="예: 스타벅스 아메리카노" /></div>
+        <div class="field"><label>추정 가치 (원)</label><input id="tkVal" type="number" placeholder="4500" /></div>
+        <div class="field"><label>출처 / 주최</label><input id="tkSrc" placeholder="예: 수원특례시" /></div>
+        <div class="field"><label>발표일 (미정이면 비워두기)</label><input id="tkAnn" type="date" /></div>
+        <div class="field"><label>원 사이트 링크</label><input id="tkUrl" placeholder="https://..." /></div>
+        <div class="field"><label>제출 확인 메모</label><textarea id="tkMemo" rows="2" placeholder="제출 완료 스크린샷 / 닉네임 등"></textarea></div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-danger hidden" id="btnDelTicket" onclick="deleteCurrentTicket()">삭제</button>
+        <button class="btn btn-ghost" onclick="closeModals()">취소</button>
+        <button class="btn btn-solid" onclick="submitTicket()">저장</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div class="toast" id="toast"></div>
+
+  <script>
+    const PAGE_SIZE = 30;
+    const state = {
+      tab: "radar",
+      radarData: { hud: {}, items: [] },
+      ticketsData: { summary: {}, tickets: [] },
+      opsData: { sources: [], runs: [], monthly: [], settings: {}, schedules: [] },
+      statusFilter: "all",
+      kindFilter: "all",
+      noteFilter: "all",
+      pageLimit: PAGE_SIZE,
+      paperDark: localStorage.getItem("paperDark") === "1",
+    };
+
+    if ("serviceWorker" in navigator) {
+      navigator.serviceWorker.register("/sw.js").catch(() => {});
+    }
+
+    window.addEventListener("scroll", () => {
+      document.getElementById("scrollTopBtn").classList.toggle("visible", window.scrollY > 360);
+    }, { passive: true });
+
+    let toastTimer = null;
+    function showToast(msg, actionLabel = "", actionFn = null) {
+      const el = document.getElementById("toast");
+      el.innerHTML = "";
+      const span = document.createElement("span");
+      span.textContent = msg;
+      el.appendChild(span);
+      if (actionLabel && actionFn) {
+        const b = document.createElement("button");
+        b.className = "mini-btn open-link";
+        b.textContent = actionLabel;
+        b.onclick = () => { el.classList.remove("show"); actionFn(); };
+        el.appendChild(b);
+      }
+      el.classList.add("show");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.remove("show"), 3600);
+    }
+
+    function esc(s) {
+      return String(s ?? "").replace(/[&<>"']/g, (m) => ({
+        "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;",
+      }[m]));
+    }
+
+    function won(n) {
+      return "₩" + (Number(n || 0)).toLocaleString("ko-KR");
+    }
+
+    function switchTab(tab) {
+      state.tab = tab;
+      document.querySelectorAll(".tab-btn").forEach((b) => b.classList.toggle("active", b.dataset.tab === tab));
+      document.getElementById("view-radar").classList.toggle("hidden", tab !== "radar");
+      document.getElementById("view-notes").classList.toggle("hidden", tab !== "notes");
+      document.getElementById("view-ops").classList.toggle("hidden", tab !== "ops");
+
+      document.body.classList.remove("mode-radar", "mode-notes", "paper-dark");
+      if (tab === "notes") {
+        document.body.classList.add("mode-notes");
+        if (state.paperDark) document.body.classList.add("paper-dark");
+        document.getElementById("metaThemeColor").content = state.paperDark ? "#16120e" : "#f4ecdd";
+        loadTickets();
+      } else {
+        document.body.classList.add("mode-radar");
+        document.getElementById("metaThemeColor").content = "#050a0e";
+        if (tab === "ops") { loadOps(); loadRejected(); }
+        else loadRadar();
+      }
+      window.scrollTo({ top: 0 });
+    }
+
+    function togglePaperDark() {
+      state.paperDark = !state.paperDark;
+      localStorage.setItem("paperDark", state.paperDark ? "1" : "0");
+      document.body.classList.toggle("paper-dark", state.paperDark);
+      document.getElementById("metaThemeColor").content = state.paperDark ? "#16120e" : "#f4ecdd";
+    }
+
+    // ============================================================
+    // TAB 1: RADAR
+    // ============================================================
+    async function loadRadar() {
+      const r = await fetch("/api/radar");
+      state.radarData = await r.json();
+      renderRadar();
+    }
+
+    function setStatusFilter(v) {
+      state.statusFilter = v;
+      state.pageLimit = PAGE_SIZE;
+      document.querySelectorAll("#statusChips .chip").forEach((c) => c.classList.toggle("active", c.dataset.val === v));
+      renderRadar();
+    }
+
+    function setKindFilter(v) {
+      state.kindFilter = v;
+      state.pageLimit = PAGE_SIZE;
+      document.querySelectorAll("#kindChips .chip").forEach((c) => c.classList.toggle("active", c.dataset.val === v));
+      renderRadar();
+    }
+
+    function resetPageAndRender() {
+      state.pageLimit = PAGE_SIZE;
+      renderRadar();
+    }
+
+    function resetFilters() {
+      document.getElementById("radarSearch").value = "";
+      document.getElementById("radarSort").value = "recommend";
+      setStatusFilter("all");
+      setKindFilter("all");
+    }
+
+    function loadMoreRadar() {
+      state.pageLimit += PAGE_SIZE;
+      renderRadar();
+    }
+
+    function renderRadar() {
+      const { hud, items = [], date, scan_running } = state.radarData;
+      document.getElementById("badgeRadar").textContent = hud.active_total ?? 0;
+      document.getElementById("hudDate").textContent = `DATE ${date || "-"}`;
+      document.getElementById("hudScanTime").textContent = scan_running
+        ? "SCANNING LIVE..."
+        : (hud.last_scan_at ? `SCAN ${hud.last_scan_at}` : "SCAN READY");
+      document.getElementById("hudSourceHealth").textContent = `SRC ${hud.sources_ok || 0}/${hud.sources_enabled || 0}`;
+      document.getElementById("hudSplit").textContent = `경품·설문 ${hud.prize_count || 0} · 체험단 ${hud.exp_count || 0}`;
+      document.getElementById("hudValue").textContent = `미응모 추정 ${won(hud.est_value_remaining)}`;
+      const pct = hud.active_total ? Math.round((hud.applied_total / hud.active_total) * 100) : 0;
+      document.getElementById("hudProgressBar").style.width = pct + "%";
+      document.getElementById("hudProgressText").textContent = `완료 ${hud.applied_total || 0} / ${hud.active_total || 0} (${pct}%)`;
+      document.getElementById("hudUrgentText").textContent = `마감 임박 ${hud.urgent_count || 0}건`;
+      document.getElementById("radarDish").classList.toggle("scanning", !!scan_running);
+
+      // Update live chip counts
+      document.getElementById("cntAll").textContent = items.length;
+      document.getElementById("cntUrgent").textContent = items.filter((i) => !i.is_applied && i.d_days !== null && i.d_days >= 0 && i.d_days <= 2).length;
+      document.getElementById("cntTodo").textContent = items.filter((i) => !i.is_applied).length;
+      document.getElementById("cntDone").textContent = items.filter((i) => i.is_applied).length;
+      document.getElementById("cntPrize").textContent = items.filter((i) => i.kind === "경품·설문").length;
+      document.getElementById("cntExp").textContent = items.filter((i) => i.kind === "체험단").length;
+      document.getElementById("cntForms").textContent = items.filter((i) => ["google_form", "naver_form", "moaform", "walla"].includes(i.form_type)).length;
+      document.getElementById("cntNoSns").textContent = items.filter((i) => !(i.barrier_flags || "").includes("sns_required")).length;
+      document.getElementById("cntHint").textContent = items.filter((i) => !!i.hint).length;
+
+      const q = (document.getElementById("radarSearch").value || "").trim().toLowerCase();
+      const sortMode = document.getElementById("radarSort").value;
+      const isFiltered = state.statusFilter !== "all" || state.kindFilter !== "all" || q !== "";
+      document.getElementById("btnResetFilters").classList.toggle("hidden", !isFiltered);
+
+      let filtered = items.filter((it) => {
+        if (state.statusFilter === "todo" && it.is_applied) return false;
+        if (state.statusFilter === "done" && !it.is_applied) return false;
+        if (state.statusFilter === "urgent") {
+          if (it.is_applied || it.d_days === null || it.d_days < 0 || it.d_days > 2) return false;
+        }
+        if (state.kindFilter === "경품·설문" && it.kind !== "경품·설문") return false;
+        if (state.kindFilter === "체험단" && it.kind !== "체험단") return false;
+        if (state.kindFilter === "forms_only" && !["google_form", "naver_form", "moaform", "walla"].includes(it.form_type)) return false;
+        if (state.kindFilter === "no_sns" && (it.barrier_flags || "").includes("sns_required")) return false;
+        if (state.kindFilter === "has_hint" && !it.hint) return false;
+        if (q) {
+          const hay = `${it.title} ${it.prize} ${it.src} ${it.sub_tag} ${it.hint}`.toLowerCase();
+          if (!hay.includes(q)) return false;
+        }
+        return true;
+      });
+
+      // Client-side sort
+      filtered = [...filtered].sort((a, b) => {
+        if (a.is_applied !== b.is_applied) return a.is_applied ? 1 : -1;
+        if (sortMode === "due") {
+          const da = a.d_days ?? 9999, db = b.d_days ?? 9999;
+          if (da !== db) return da - db;
+          return b.confidence - a.confidence;
+        }
+        if (sortMode === "confidence") {
+          return b.confidence - a.confidence;
+        }
+        if (sortMode === "value") {
+          return (b.estimated_value || 0) - (a.estimated_value || 0);
+        }
+        // recommend: 경품·설문 first, then urgent due_date, then confidence
+        const ka = a.kind === "경품·설문" ? 0 : 1;
+        const kb = b.kind === "경품·설문" ? 0 : 1;
+        if (ka !== kb) return ka - kb;
+        const da = a.d_days ?? 9999, db = b.d_days ?? 9999;
+        if (da !== db) return da - db;
+        return b.confidence - a.confidence;
+      });
+
+      document.getElementById("resultCountText").textContent = `표시 중 ${Math.min(filtered.length, state.pageLimit)} / ${filtered.length}건`;
+
+      const listEl = document.getElementById("radarList");
+      const loadWrap = document.getElementById("loadMoreWrap");
+
+      if (!filtered.length) {
+        loadWrap.classList.add("hidden");
+        listEl.innerHTML = `<div class="empty-state">조건에 맞는 이벤트가 없습니다.<br/><br/>
+          ${isFiltered ? `<button class="btn" onclick="resetFilters()">✕ 필터 초기화</button>` : `<button class="btn btn-solid" onclick="triggerScan('all')">📡 지금 60개 원천 스캔하기</button>`}
+        </div>`;
+        return;
+      }
+
+      const visible = filtered.slice(0, state.pageLimit);
+      const remaining = filtered.length - visible.length;
+      loadWrap.classList.toggle("hidden", remaining <= 0);
+      if (remaining > 0) {
+        document.getElementById("btnLoadMore").textContent = `더 보기 (남은 ${remaining}건)`;
+      }
+
+      listEl.innerHTML = visible.map((it) => {
+        const dCls = it.d_days === 0 ? "tag-dday" : (it.d_days !== null && it.d_days <= 2 ? "tag-urgent" : "tag-normal");
+        const kCls = it.kind === "체험단" ? "tag-exp" : "tag-kind";
+        const snsBadge = (it.barrier_flags || "").includes("sns_required")
+          ? `<span class="tag tag-warn">SNS조건</span>` : "";
+        const multiBadge = it.source_count > 1
+          ? `<span class="tag tag-multi">${it.source_count}곳 교차확인</span>` : "";
+        const openedBadge = it.is_opened && !it.is_applied
+          ? `<span class="tag tag-opened">열람함</span>` : "";
+        const hintHtml = it.hint
+          ? `<div class="hint-box">
+               <span>💡 ${esc(it.hint)}</span>
+               <button class="mini-btn" onclick="copyText('${esc(it.hint).replace(/'/g, "\\'")}')">복사</button>
+             </div>` : "";
+        return `
+          <article class="radar-card ${it.is_applied ? "applied" : ""}">
+            <div class="stamp-applied">응모 완료</div>
+            <div class="card-top">
+              <span class="tag ${dCls}">${esc(it.d_label)}</span>
+              <span class="tag ${kCls}">${esc(it.kind)} · ${esc(it.sub_tag)}</span>
+              ${snsBadge}${multiBadge}${openedBadge}
+            </div>
+            <h2 class="card-title">${esc(it.title)}</h2>
+            <div class="card-prize-row">
+              <span class="prize-pill">🎁 ${esc(it.prize)}${it.estimated_value ? ` (~${won(it.estimated_value)})` : ""}</span>
+            </div>
+            <div class="card-meta">
+              <span>출처: ${esc(it.src)}</span>
+              ${it.due_date ? `<span>마감: ${esc(it.due_date)}</span>` : ""}
+              ${it.announce_date ? `<span>발표: ${esc(it.announce_date)}</span>` : ""}
+              <span>신뢰도 ${it.confidence}%</span>
+            </div>
+            ${hintHtml}
+            <div class="card-actions">
+              <div class="action-left">
+                <a class="mini-btn open-link" href="${esc(it.url)}" target="_blank" rel="noopener noreferrer" onclick="markOpened('${it.id}')">원 사이트 열기 ↗</a>
+                <button class="mini-btn stamp-btn" onclick="toggleApply('${it.id}')">${it.is_applied ? "↩ 응모 취소" : "✓ 응모 완료"}</button>
+              </div>
+              <div class="action-right">
+                <button class="mini-btn muted-act" onclick="reportItem('${it.id}','closed')">마감</button>
+                <button class="mini-btn muted-act" onclick="reportItem('${it.id}','auth_required')">인증필요</button>
+                <button class="mini-btn muted-act" onclick="reportItem('${it.id}','hidden')">숨김</button>
+              </div>
+            </div>
+          </article>`;
+      }).join("");
+    }
+
+    async function markOpened(id) {
+      await fetch(`/api/radar/${id}/open`, { method: "POST" });
+      const it = (state.radarData.items || []).find((x) => x.id === id);
+      if (it) it.is_opened = true;
+      renderRadar();
+    }
+
+    async function toggleApply(id) {
+      const autoTicket = (state.opsData.settings?.auto_ticket ?? "true") !== "false";
+      const r = await fetch(`/api/radar/${id}/apply`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ create_ticket: autoTicket }),
+      });
+      const data = await r.json();
+      await loadRadar();
+      await refreshTicketBadge();
+      if (data.is_applied) {
+        showToast(
+          data.ticket_id ? "응모 완료! 응모 노트에 티켓이 발행됐어요." : "응모 스탬프 완료!",
+          data.ticket_id ? "티켓 보기" : "",
+          data.ticket_id ? () => switchTab("notes") : null
+        );
+      } else {
+        showToast("응모 스탬프를 해제했어요.");
+      }
+    }
+
+    async function reportItem(id, reason) {
+      await fetch(`/api/radar/${id}/report`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ reason }),
+      });
+      const msg = reason === "closed" ? "조기 마감으로 제외했어요." : (reason === "auth_required" ? "인증/로그인 필요 항목으로 제외했어요." : "목록에서 숨겼어요.");
+      showToast(msg, "되돌리기", async () => {
+        await fetch(`/api/radar/${id}/report`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ reason: "restore" }),
+        });
+        loadRadar();
+      });
+      loadRadar();
+    }
+
+    function copyText(txt) {
+      navigator.clipboard?.writeText(txt).then(() => showToast("힌트/정답을 복사했어요."));
+    }
+
+    // ============================================================
+    // TAB 2: ENTRY NOTES
+    // ============================================================
+    async function refreshTicketBadge() {
+      const r = await fetch("/api/tickets");
+      state.ticketsData = await r.json();
+      document.getElementById("badgeNotes").textContent = state.ticketsData.summary?.total ?? 0;
+    }
+
+    async function loadTickets() {
+      await refreshTicketBadge();
+      renderTickets();
+    }
+
+    function setNoteFilter(v) {
+      state.noteFilter = v;
+      document.querySelectorAll("#noteFilterChips .chip").forEach((c) => c.classList.toggle("active", c.dataset.val === v));
+      renderTickets();
+    }
+
+    function renderTickets() {
+      const { summary, tickets = [] } = state.ticketsData;
+      const decided = (summary.won || 0) + (summary.lost || 0);
+      const rate = decided ? Math.round(((summary.won || 0) / decided) * 100) : 0;
+      document.getElementById("ntTotal").textContent = summary.total || 0;
+      document.getElementById("ntPending").textContent = summary.pending || 0;
+      document.getElementById("ntWon").textContent = decided ? `${summary.won || 0} (${rate}%)` : `${summary.won || 0}`;
+      document.getElementById("ntWonVal").textContent = won(summary.won_value);
+
+      const filtered = tickets.filter((t) => state.noteFilter === "all" || t.result === state.noteFilter);
+      const withDate = filtered.filter((t) => t.announce_date);
+      const noDate = filtered.filter((t) => !t.announce_date);
+
+      const renderGroup = (title, arr) => {
+        if (!arr.length) return "";
+        return `<div class="section-heading">${title} (${arr.length})</div><div class="card-list">` +
+          arr.map((t) => {
+            const bCls = t.result === "won" ? "badge-won" : (t.result === "lost" ? "badge-lost" : "badge-pending");
+            const bTxt = t.result === "won" ? "🎉 당첨 ↻" : (t.result === "lost" ? "낙첨 ↻" : "대기 ↻");
+            const annTag = t.announce_date
+              ? (t.announce_d_days === 0 ? `<strong style="color:var(--accent)">★ 오늘 발표 (${t.announce_date})</strong>` : `발표 ${t.announce_date} (${t.announce_d_label})`)
+              : "발표일 미정";
+            return `
+              <article class="ticket-card res-${t.result}">
+                <div class="ticket-top">
+                  <span class="ticket-meta-mono">APPLIED ${esc(t.applied_date)} · ${esc(t.src)}</span>
+                  <button class="result-badge ${bCls}" title="클릭하여 상태 변경 (대기→당첨→낙첨)" onclick="cycleTicketResult('${t.id}','${t.result}')">${bTxt}</button>
+                </div>
+                <h2 class="ticket-title">${esc(t.title)}</h2>
+                <div style="font-size:13.5px;font-weight:700;margin-bottom:5px;">🎁 ${esc(t.prize || "경품")}${t.prize_value ? ` (${won(t.prize_value)})` : ""}</div>
+                ${t.hint_memo ? `<div style="font-size:13px;color:var(--text-sub);">📝 ${esc(t.hint_memo)}</div>` : ""}
+                <div class="ticket-divider"></div>
+                <div class="ticket-bottom">
+                  <span style="font-family:var(--mono);font-size:12px;">${annTag}</span>
+                  <div style="display:flex;gap:7px;align-items:center;">
+                    ${t.result === "won" ? `<label style="font-size:12px;display:flex;align-items:center;gap:5px;cursor:pointer;"><input type="checkbox" ${t.is_received ? "checked" : ""} onchange="toggleReceived('${t.id}', this.checked)"/> 수령완료</label>` : ""}
+                    ${t.url ? `<a class="mini-btn" href="${esc(t.url)}" target="_blank" rel="noopener noreferrer">발표 확인 ↗</a>` : ""}
+                    <button class="mini-btn" onclick="openTicketModal('${t.id}')">편집</button>
+                  </div>
+                </div>
+              </article>`;
+          }).join("") + `</div>`;
+      };
+
+      const cont = document.getElementById("notesContainer");
+      if (!filtered.length) {
+        cont.innerHTML = `<div class="empty-state">표시할 응모 티켓이 없습니다.<br/>레이더에서 <strong>✓ 응모 완료</strong>를 누르거나 우측 상단에서 직접 추가해 보세요!</div>`;
+      } else {
+        cont.innerHTML = renderGroup("발표일 있는 것", withDate) + renderGroup("발표일 미정", noDate);
+      }
+    }
+
+    async function cycleTicketResult(id, cur) {
+      const next = cur === "pending" ? "won" : (cur === "won" ? "lost" : "pending");
+      await fetch(`/api/tickets/${id}`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ result: next }),
+      });
+      await loadTickets();
+      showToast(next === "won" ? "🎉 당첨 축하합니다!" : (next === "lost" ? "낙첨으로 표시했어요." : "대기 상태로 되돌렸어요."));
+    }
+
+    async function toggleReceived(id, checked) {
+      await fetch(`/api/tickets/${id}`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ is_received: checked }),
+      });
+      showToast(checked ? "경품 수령 완료로 기록했어요." : "수령 대기 상태로 변경했어요.");
+    }
+
+    // ============================================================
+    // TAB 3: OPS & SETTINGS
+    // ============================================================
+    async function loadOps() {
+      const r = await fetch("/api/ops");
+      state.opsData = await r.json();
+      const { sources, runs, monthly, settings, schedules, scan_running } = state.opsData;
+
+      document.getElementById("badgeOps").textContent = sources.length;
+      document.getElementById("opsRunBadge").textContent = scan_running ? "스캔 중..." : "대기";
+
+      const hasNaver = !!(settings.naver_client_id && settings.naver_client_secret);
+      const hasKakao = !!settings.kakao_rest_api_key;
+      document.getElementById("opsApiBadge").textContent = (hasNaver || hasKakao)
+        ? `검색 API 연동됨 (${sources.length}개)`
+        : `무키 58개 가동 중`;
+
+      const schedLine = "⏰ 자동 스케줄: " + schedules.map((s) => `${s.time} ${s.label}`).join(" · ");
+      const runsLines = runs.length
+        ? runs.slice(0, 4).map((x) => `• [${x.run_type}] ${x.started_at} → 수집 ${x.fetched_count} / 신규 ${x.passed_count} / 병합 ${x.merged_count} / 제외 ${x.rejected_count}`).join("<br/>")
+        : "아직 실행된 스캔 이력이 없습니다.";
+      document.getElementById("opsScheduleBox").innerHTML = `${schedLine}<br/><div style="margin-top:6px;opacity:.9;">${runsLines}</div>`;
+
+      document.getElementById("setRegions").value = settings.regions || "";
+      document.getElementById("setExclude").value = settings.exclude_keywords || "";
+      document.getElementById("setAutoTicket").checked = settings.auto_ticket !== "false";
+      document.getElementById("setTgEnabled").checked = settings.telegram_enabled !== "false";
+      document.getElementById("setTgChat").value = settings.telegram_chat_id || "";
+      document.getElementById("setNaverId").value = settings.naver_client_id || "";
+      document.getElementById("setNaverSecret").value = settings.naver_client_secret || "";
+      document.getElementById("setKakaoKey").value = settings.kakao_rest_api_key || "";
+
+      renderSources();
+
+      document.getElementById("opsMonthly").innerHTML = monthly.length
+        ? monthly.map((m) => {
+            const rate = m.applied ? Math.round((m.won / m.applied) * 100) : 0;
+            return `• ${m.month}: 응모 ${m.applied}건 · 당첨 ${m.won}건 (${rate}%) · 누적 ${won(m.won_value)}`;
+          }).join("<br/>")
+        : "응모 티켓이 쌓이면 월간 당첨률과 수익이 여기에 집계됩니다.";
+    }
+
+    function renderSources() {
+      const sources = state.opsData.sources || [];
+      const q = (document.getElementById("sourceSearch")?.value || "").trim().toLowerCase();
+      const trackLabels = {
+        prize_survey: "Track A · 경품·설문 포털",
+        public_rss: "Track B · 공공 포털 & 네이버 공식 블로그 RSS",
+        community: "Track C · 실시간 커뮤니티 핫딜·쿠폰",
+        search: "Track D · 구글뉴스 RSS & 네이버/카카오 검색 API",
+        experience: "Track E · 체험단 통합 & 개별 플랫폼",
+      };
+      const groups = {};
+      for (const s of sources) {
+        if (q && !`${s.name} ${s.id} ${s.url}`.toLowerCase().includes(q)) continue;
+        (groups[s.track] = groups[s.track] || []).push(s);
+      }
+      document.getElementById("opsSources").innerHTML = Object.entries(trackLabels)
+        .filter(([k]) => groups[k]?.length)
+        .map(([k, lbl], idx) => {
+          const arr = groups[k];
+          const passedSum = arr.reduce((a, b) => a + (b.last_passed_count || 0), 0);
+          const openAttr = q || idx === 0 ? "open" : "";
+          return `
+            <details class="track-acc" ${openAttr}>
+              <summary>
+                <span>${lbl} (${arr.length}개)</span>
+                <span style="font-family:var(--mono);font-size:11.5px;color:var(--text-sub);">최근 통과 ${passedSum}건 ▾</span>
+              </summary>
+              <div>
+                ${arr.map((s) => `
+                  <div class="source-row">
+                    <div style="min-width:0;flex:1;">
+                      <strong>${esc(s.name)}</strong>
+                      <span class="src-health health-${s.health}">${s.health.toUpperCase()}</span>
+                      <div style="font-family:var(--mono);font-size:11.5px;color:var(--text-sub);margin-top:2px;">
+                        수집 ${s.last_found_count} · 통과 ${s.last_passed_count} · ${s.last_latency_ms}ms
+                      </div>
+                      ${s.last_error ? `<div style="font-size:11.5px;color:var(--amber);margin-top:2px;">${esc(s.last_error)}</div>` : ""}
+                    </div>
+                    <label style="cursor:pointer;font-size:12px;display:flex;align-items:center;gap:5px;">
+                      <input type="checkbox" ${s.enabled ? "checked" : ""} onchange="toggleSource('${s.id}', this.checked)" /> 활성
+                    </label>
+                  </div>`).join("")}
+              </div>
+            </details>`;
+        }).join("") || `<div class="empty-state">검색 결과가 없습니다.</div>`;
+    }
+
+    async function loadRejected() {
+      const r = await fetch("/api/radar/rejected?limit=40");
+      const data = await r.json();
+      const items = data.items || [];
+      document.getElementById("badgeRejected").textContent = items.length;
+      const el = document.getElementById("opsRejected");
+      if (!items.length) {
+        el.textContent = "제외/마감된 항목이 없습니다.";
+        return;
+      }
+      el.innerHTML = items.map((it) => `
+        <div class="source-row" style="padding-left:0;padding-right:0;">
+          <div style="flex:1;min-width:0;">
+            <div><strong>${esc(it.title)}</strong> <span style="color:var(--text-muted)">(${esc(it.src)})</span></div>
+            <div style="font-size:12px;color:var(--amber);">사유: ${esc(it.reject_reason || (it.is_hidden ? "사용자 숨김" : it.status))}</div>
+          </div>
+          <button class="mini-btn" onclick="restoreItem('${it.id}')">복구</button>
+        </div>`).join("");
+    }
+
+    async function restoreItem(id) {
+      await fetch(`/api/radar/${id}/report`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ reason: "restore" }),
+      });
+      showToast("레이더로 복구했습니다.");
+      loadRejected();
+      loadRadar();
+    }
+
+    async function toggleSource(id, enabled) {
+      await fetch(`/api/ops/sources/${id}`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ enabled }),
+      });
+      showToast(enabled ? "원천을 활성화했습니다." : "원천을 비활성화했습니다.");
+    }
+
+    async function saveSettings() {
+      const payload = {
+        regions: document.getElementById("setRegions").value.trim(),
+        exclude_keywords: document.getElementById("setExclude").value.trim(),
+        auto_ticket: document.getElementById("setAutoTicket").checked,
+        telegram_enabled: document.getElementById("setTgEnabled").checked,
+        telegram_chat_id: document.getElementById("setTgChat").value.trim(),
+        naver_client_id: document.getElementById("setNaverId").value.trim(),
+        naver_client_secret: document.getElementById("setNaverSecret").value.trim(),
+        kakao_rest_api_key: document.getElementById("setKakaoKey").value.trim(),
+      };
+      await fetch("/api/ops/settings", {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload),
+      });
+      showToast("설정을 저장했습니다. 다음 스캔부터 바로 반영됩니다.");
+      loadOps();
+    }
+
+    async function addCustomBlog() {
+      const blog_id = document.getElementById("customBlogId").value.trim();
+      const name = document.getElementById("customBlogName").value.trim();
+      if (!blog_id) return showToast("네이버 블로그 ID를 입력하세요.");
+      const r = await fetch("/api/ops/custom-blogs", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ blog_id, name: name || blog_id }),
+      });
+      if (r.ok) {
+        document.getElementById("customBlogId").value = "";
+        document.getElementById("customBlogName").value = "";
+        showToast("커스텀 블로그 RSS를 추가했습니다!");
+        loadOps();
+      }
+    }
+
+    async function triggerScan(track = "all") {
+      const btn = document.getElementById("btnQuickScan");
+      btn.disabled = true;
+      document.getElementById("radarDish").classList.add("scanning");
+      document.getElementById("hudScanTime").textContent = "SCANNING 60 SOURCES...";
+      showToast("60개 원천 비동기 스캔을 시작했습니다...");
+      try {
+        const r = await fetch("/api/ops/scan", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ track }),
+        });
+        const data = await r.json();
+        if (!r.ok) {
+          showToast(data.detail || "스캔 오류");
+        } else if (track === "cleanup") {
+          showToast(`마감 정리 완료: ${data.result.expired_cleaned}건 정리됨`);
+        } else {
+          const res = data.result;
+          showToast(`스캔 완료! 수집 ${res.fetched} → 신규 ${res.passed} · 병합 ${res.merged} · 제외 ${res.rejected}`);
+        }
+      } finally {
+        btn.disabled = false;
+        await loadRadar();
+        if (state.tab === "ops") { await loadOps(); await loadRejected(); }
+      }
+    }
+
+    async function pushBriefing() {
+      showToast("텔레그램(@Geminishkbot)으로 브리핑 전송 중...");
+      const r = await fetch("/api/ops/telegram/briefing", { method: "POST" });
+      const d = await r.json();
+      showToast(d.ok ? "✈️ 텔레그램 브리핑 전송 완료!" : `전송 실패: ${d.detail?.reason || "설정 확인"}`);
+    }
+
+    async function pushReminders() {
+      const r = await fetch("/api/ops/telegram/reminders", { method: "POST" });
+      const d = await r.json();
+      showToast(d.detail?.sent ? `🔔 오늘 발표 티켓 ${d.detail.sent}건 알림 전송!` : "오늘 발표 예정인 대기 티켓이 없습니다.");
+    }
+
+    // ============================================================
+    // MODALS
+    // ============================================================
+    function closeModals() {
+      document.getElementById("directModal").classList.remove("open");
+      document.getElementById("ticketModal").classList.remove("open");
+    }
+
+    function openDirectModal() {
+      ["dirUrl", "dirTitle", "dirHint", "dirDue"].forEach((id) => { document.getElementById(id).value = ""; });
+      document.getElementById("directModal").classList.add("open");
+    }
+
+    async function submitDirectUrl() {
+      const url = document.getElementById("dirUrl").value.trim();
+      if (!url) return showToast("URL을 입력해 주세요.");
+      const btn = document.getElementById("btnSubmitDirect");
+      btn.disabled = true;
+      btn.textContent = "분석 중...";
+      try {
+        const r = await fetch("/api/radar/direct", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            url,
+            kind: document.getElementById("dirKind").value,
+            title: document.getElementById("dirTitle").value.trim() || null,
+            hint: document.getElementById("dirHint").value.trim() || null,
+            due_date: document.getElementById("dirDue").value || null,
+          }),
+        });
+        const d = await r.json();
+        if (!r.ok) return showToast(d.detail || "등록 실패");
+        closeModals();
+        showToast(d.item.status === "active" ? "레이더에 등록되었습니다!" : `검증 제외됨 (${d.item.reject_reason})`);
+        loadRadar();
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "분석 후 등록";
+      }
+    }
+
+    function openTicketModal(editId = null) {
+      const isEdit = !!editId;
+      document.getElementById("tkModalTitle").textContent = isEdit ? "🎟 응모 티켓 편집" : "🎟 응모 티켓 추가";
+      document.getElementById("tkEditId").value = editId || "";
+      document.getElementById("btnDelTicket").classList.toggle("hidden", !isEdit);
+      if (isEdit) {
+        const t = (state.ticketsData.tickets || []).find((x) => x.id === editId);
+        if (t) {
+          document.getElementById("tkTitle").value = t.title || "";
+          document.getElementById("tkPrize").value = t.prize || "";
+          document.getElementById("tkVal").value = t.prize_value || 0;
+          document.getElementById("tkSrc").value = t.src || "";
+          document.getElementById("tkAnn").value = t.announce_date || "";
+          document.getElementById("tkUrl").value = t.url || "";
+          document.getElementById("tkMemo").value = t.hint_memo || "";
+        }
+      } else {
+        ["tkTitle", "tkPrize", "tkVal", "tkSrc", "tkAnn", "tkUrl", "tkMemo"].forEach((id) => {
+          document.getElementById(id).value = "";
+        });
+      }
+      document.getElementById("ticketModal").classList.add("open");
+    }
+
+    async function submitTicket() {
+      const editId = document.getElementById("tkEditId").value;
+      const title = document.getElementById("tkTitle").value.trim();
+      if (!title) return showToast("제목을 입력해 주세요.");
+      const body = {
+        title,
+        prize: document.getElementById("tkPrize").value.trim(),
+        prize_value: Number(document.getElementById("tkVal").value || 0),
+        src: document.getElementById("tkSrc").value.trim() || "직접 등록",
+        announce_date: document.getElementById("tkAnn").value || null,
+        url: document.getElementById("tkUrl").value.trim(),
+        hint_memo: document.getElementById("tkMemo").value.trim(),
+      };
+      if (editId) {
+        await fetch(`/api/tickets/${editId}`, {
+          method: "PATCH",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(body),
+        });
+      } else {
+        await fetch("/api/tickets", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(body),
+        });
+      }
+      closeModals();
+      await loadTickets();
+      showToast(editId ? "티켓을 수정했어요." : "새 응모 티켓을 발행했어요.");
+    }
+
+    async function deleteCurrentTicket() {
+      const editId = document.getElementById("tkEditId").value;
+      if (!editId) return;
+      await fetch(`/api/tickets/${editId}`, { method: "DELETE" });
+      closeModals();
+      await loadTickets();
+      showToast("티켓을 삭제했어요.");
+    }
+
+    (async () => {
+      await Promise.all([loadRadar(), refreshTicketBadge(), loadOps()]);
+    })();
+  </script>
+</body>
+</html>

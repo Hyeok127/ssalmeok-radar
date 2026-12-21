@@ -1,0 +1,661 @@
+# 쌀먹 레이더 60+ 검증 원천 레지스트리
+# Track A: prize_survey (경품·설문 포털)
+# Track B: public_rss (공공·지자체 포털 & 공식 네이버 블로그 RSS)
+# Track C: community (실시간 커뮤니티 핫딜/쿠폰)
+# Track D: search (구글 뉴스 RSS + 네이버/카카오 검색 API)
+# Track E: experience (체험단 통합/개별 플랫폼)
+
+sources:
+  # ============================================================
+  # Track A. 경품·설문·퀴즈 전문 큐레이션 포털 (10개)
+  # ============================================================
+  - id: events_kr
+    name: 이벤트코리아
+    track: prize_survey
+    adapter: html_list
+    url: https://events.kr/
+    kind_default: 경품·설문
+    sub_tag_default: 설문·이벤트
+    config:
+      href_regex: 'event\.php\?id=\d+'
+      max_items: 30
+
+  - id: myevent
+    name: 마이이벤트
+    track: prize_survey
+    adapter: html_list
+    url: https://www.myevent.kr/events
+    kind_default: 경품·설문
+    sub_tag_default: 무료응모
+    config:
+      href_regex: '^/events/\d+'
+      max_items: 25
+
+  - id: jupjup
+    name: 줍줍
+    track: prize_survey
+    adapter: html_list
+    url: https://jupjup.app/
+    kind_default: 경품·설문
+    sub_tag_default: 간편응모
+    config:
+      href_regex: '^/g/[a-zA-Z0-9_-]+'
+      max_items: 25
+
+  - id: tipping
+    name: 티핑코리아
+    track: prize_survey
+    adapter: html_list
+    url: https://www.tippingkorea.co.kr/kr/index.php
+    kind_default: 경품·설문
+    sub_tag_default: 폼응모
+    config:
+      href_regex: '(forms\.gle|docs\.google\.com/forms|naver\.me|m\.site\.naver\.com|moaform\.com|walla\.my|/event/|view\.php)'
+      max_items: 25
+
+  - id: eventhouse
+    name: 이벤트하우스
+    track: prize_survey
+    adapter: html_list
+    url: https://www.eventhouse.kr/sites/
+    kind_default: 경품·설문
+    sub_tag_default: 경품이벤트
+    config:
+      href_regex: 'event_view\.php\?|/sites/go\.php|view\.php\?.*idx='
+      min_title_len: 10
+      max_items: 25
+
+  - id: pickmoa
+    name: 픽모아
+    track: prize_survey
+    adapter: html_list
+    url: https://pickmoa.net/news/articleList.html?sc_section_code=S1N1&view_type=sm
+    kind_default: 경품·설문
+    sub_tag_default: 이벤트소식
+    config:
+      href_regex: 'articleView\.html\?idxno=\d+'
+      keyword_filter: [이벤트, 설문, 기프티콘, 퀴즈, 무료, 체험, 쿠폰, 추첨, 증정, 스탬프]
+      max_items: 20
+
+  - id: contestkorea
+    name: 콘테스트코리아 이벤트
+    track: prize_survey
+    adapter: html_list
+    url: https://www.contestkorea.com/sub/list.php?displayrow=20&int_gbn=1&Txt_sgnu=1
+    kind_default: 경품·설문
+    sub_tag_default: 공공·기업
+    config:
+      href_regex: 'view\.php\?.*int_gbn=|str_no='
+      keyword_filter: [이벤트, 설문, 퀴즈, 기프티콘, 추첨, 응모, 경품]
+      max_items: 20
+
+  - id: allcon
+    name: 올콘 이벤트
+    track: prize_survey
+    adapter: html_list
+    url: https://www.all-con.co.kr/
+    kind_default: 경품·설문
+    sub_tag_default: 행사·이벤트
+    config:
+      href_regex: '/hit/contest/\d+|/page/uni_contest_view\.php'
+      keyword_filter: [이벤트, 설문, 퀴즈, 기프티콘, 추첨, 체험, 무료, 경품]
+      max_items: 15
+
+  - id: wevity
+    name: 위비티
+    track: prize_survey
+    adapter: html_list
+    url: https://www.wevity.com/?c=find&s=1&gub=1
+    kind_default: 경품·설문
+    sub_tag_default: 공모·이벤트
+    config:
+      href_regex: 'c=find.*ix=\d+'
+      keyword_filter: [이벤트, 설문, 퀴즈, 기프티콘, 추첨, 체험, 무료]
+      max_items: 15
+
+  - id: danawa_ev
+    name: 다나와 이벤트
+    track: prize_survey
+    adapter: html_list
+    url: https://event.danawa.com/
+    kind_default: 경품·설문
+    sub_tag_default: IT경품
+    config:
+      href_regex: '/event/view|/event/detail|event\.danawa\.com/.+\d+'
+      max_items: 20
+
+  # ============================================================
+  # Track B-1. 공공기관·지자체 공식 포털 (6개)
+  # ============================================================
+  - id: korea_kr
+    name: 대한민국 정책브리핑 이벤트
+    track: public_rss
+    adapter: html_list
+    url: https://www.korea.kr/other/eventList.do
+    kind_default: 경품·설문
+    sub_tag_default: 공공설문
+    config:
+      href_regex: 'eventView\.do|other/event|newsId='
+      max_items: 20
+
+  - id: epeople_idea
+    name: 국민생각함 설문·투표
+    track: public_rss
+    adapter: html_list
+    url: https://www.epeople.go.kr/idea/index.npaid
+    kind_default: 경품·설문
+    sub_tag_default: 공공설문
+    config:
+      href_regex: 'ideaView|selectIdea|pcnId='
+      max_items: 20
+
+  - id: gnews_gg
+    name: 경기도 뉴스포털
+    track: public_rss
+    adapter: html_list
+    url: https://gnews.gg.go.kr/
+    kind_default: 경품·설문
+    sub_tag_default: 경기·수원
+    config:
+      href_regex: 'news_detail|briefing|view\.do'
+      keyword_filter: [이벤트, 설문, 퀴즈, 기프티콘, 추첨, 모집, 체험, 무료]
+      max_items: 15
+
+  - id: suwon_portal
+    name: 수원특례시 포털
+    track: public_rss
+    adapter: html_list
+    url: https://www.suwon.go.kr/
+    kind_default: 경품·설문
+    sub_tag_default: 수원공공
+    config:
+      href_regex: 'BD_select|view\.do|board'
+      keyword_filter: [이벤트, 설문, 퀴즈, 기프티콘, 추첨, 체험, 무료]
+      max_items: 15
+
+  - id: seoul_mediahub
+    name: 내 손안에 서울
+    track: public_rss
+    adapter: html_list
+    url: https://mediahub.seoul.go.kr/news/newsMain.do
+    kind_default: 경품·설문
+    sub_tag_default: 공공이벤트
+    config:
+      href_regex: 'article\.do\?articleId=\d+'
+      keyword_filter: [이벤트, 설문, 퀴즈, 기프티콘, 추첨, 무료, 경품, 응모]
+      max_items: 15
+
+  - id: visitkorea_ev
+    name: 대한민국 구석구석 이벤트
+    track: public_rss
+    adapter: html_list
+    url: https://korean.visitkorea.or.kr/list/all_list.do?choiceTag=%EC%9D%B4%EB%B2%A4%ED%8A%B8
+    kind_default: 경품·설문
+    sub_tag_default: 관광이벤트
+    config:
+      href_regex: 'detail\.do|cotid=|event'
+      keyword_filter: [이벤트, 설문, 퀴즈, 기프티콘, 추첨, 무료, 경품, 숙박]
+      max_items: 15
+
+  # ============================================================
+  # Track B-2. 공공기관·지자체 공식 네이버 블로그 RSS (22개)
+  # ============================================================
+  - id: rss_suwonloves
+    name: 수원특례시 공식블로그
+    track: public_rss
+    adapter: rss
+    url: https://rss.blog.naver.com/suwonloves.xml
+    kind_default: 경품·설문
+    sub_tag_default: 수원공공
+    config: {keyword_filter: [이벤트, event, 설문, 만족도, 인식조사, 퀴즈, 기프티콘, 추첨, 경품, 응모, 쿠폰]}
+
+  - id: rss_swcf_kr
+    name: 수원문화재단 공식블로그
+    track: public_rss
+    adapter: rss
+    url: https://rss.blog.naver.com/swcf_kr.xml
+    kind_default: 경품·설문
+    sub_tag_default: 수원공공
+    config: {keyword_filter: [이벤트, event, 설문, 만족도, 인식조사, 퀴즈, 기프티콘, 추첨, 경품, 응모]}
+
+  - id: rss_gyeonggi_gov
+    name: 경기도 공식블로그
+    track: public_rss
+    adapter: rss
+    url: https://rss.blog.naver.com/gyeonggi_gov.xml
+    kind_default: 경품·설문
+    sub_tag_default: 공공설문
+    config: {keyword_filter: [이벤트, event, 설문, 만족도, 인식조사, 퀴즈, 기프티콘, 추첨, 경품, 응모]}
+
+  - id: rss_go_edu
+    name: 경기도교육청 공식블로그
+    track: public_rss
+    adapter: rss
+    url: https://rss.blog.naver.com/go_edu.xml
+    kind_default: 경품·설문
+    sub_tag_default: 공공설문
+    config: {keyword_filter: [이벤트, 설문, 만족도, 퀴즈, 기프티콘, 추첨, 경품, 응모]}
+
+  - id: rss_haechiseoul
+    name: 서울시 공식블로그
+    track: public_rss
+    adapter: rss
+    url: https://rss.blog.naver.com/haechiseoul.xml
+    kind_default: 경품·설문
+    sub_tag_default: 공공설문
+    config: {keyword_filter: [이벤트, 설문, 만족도, 퀴즈, 기프티콘, 추첨, 경품, 응모]}
+
+  - id: rss_mcstkorea
+    name: 문화체육관광부 공식블로그
+    track: public_rss
+    adapter: rss
+    url: https://rss.blog.naver.com/mcstkorea.xml
+    kind_default: 경품·설문
+    sub_tag_default: 공공설문
+    config: {keyword_filter: [이벤트, 설문, 만족도, 퀴즈, 기프티콘, 추첨, 경품, 응모]}
+
+  - id: rss_korea_diary
+    name: 한국관광공사 공식블로그
+    track: public_rss
+    adapter: rss
+    url: https://rss.blog.naver.com/korea_diary.xml
+    kind_default: 경품·설문
+    sub_tag_default: 공공설문
+    config: {keyword_filter: [이벤트, 설문, 만족도, 퀴즈, 기프티콘, 추첨, 경품, 응모]}
+
+  - id: rss_mltmkr
+    name: 국토교통부 공식블로그
+    track: public_rss
+    adapter: rss
+    url: https://rss.blog.naver.com/mltmkr.xml
+    kind_default: 경품·설문
+    sub_tag_default: 공공설문
+    config: {keyword_filter: [이벤트, 설문, 만족도, 퀴즈, 기프티콘, 추첨, 경품, 응모]}
+
+  - id: rss_hi_nso
+    name: 통계청 공식블로그
+    track: public_rss
+    adapter: rss
+    url: https://rss.blog.naver.com/hi_nso.xml
+    kind_default: 경품·설문
+    sub_tag_default: 공공설문
+    config: {keyword_filter: [이벤트, 설문, 만족도, 퀴즈, 기프티콘, 추첨, 경품, 응모]}
+
+  - id: rss_pro_nps
+    name: 국민연금공단 공식블로그
+    track: public_rss
+    adapter: rss
+    url: https://rss.blog.naver.com/pro_nps.xml
+    kind_default: 경품·설문
+    sub_tag_default: 공공설문
+    config: {keyword_filter: [이벤트, 설문, 만족도, 퀴즈, 기프티콘, 추첨, 경품, 응모]}
+
+  - id: rss_nhicblog
+    name: 국민건강보험공단 공식블로그
+    track: public_rss
+    adapter: rss
+    url: https://rss.blog.naver.com/nhicblog.xml
+    kind_default: 경품·설문
+    sub_tag_default: 공공설문
+    config: {keyword_filter: [이벤트, 설문, 만족도, 퀴즈, 기프티콘, 추첨, 경품, 응모]}
+
+  - id: rss_safeppy
+    name: 소방청 공식블로그
+    track: public_rss
+    adapter: rss
+    url: https://rss.blog.naver.com/safeppy.xml
+    kind_default: 경품·설문
+    sub_tag_default: 공공설문
+    config: {keyword_filter: [이벤트, 설문, 만족도, 퀴즈, 기프티콘, 추첨, 경품, 응모]}
+
+  - id: rss_kma_131
+    name: 기상청 공식블로그
+    track: public_rss
+    adapter: rss
+    url: https://rss.blog.naver.com/kma_131.xml
+    kind_default: 경품·설문
+    sub_tag_default: 공공설문
+    config: {keyword_filter: [이벤트, 설문, 만족도, 퀴즈, 기프티콘, 추첨, 경품, 응모]}
+
+  - id: rss_kfdazzang
+    name: 식약처 공식블로그
+    track: public_rss
+    adapter: rss
+    url: https://rss.blog.naver.com/kfdazzang.xml
+    kind_default: 경품·설문
+    sub_tag_default: 공공설문
+    config: {keyword_filter: [이벤트, 설문, 만족도, 퀴즈, 기프티콘, 추첨, 경품, 응모]}
+
+  - id: rss_exhappyway
+    name: 한국도로공사 공식블로그
+    track: public_rss
+    adapter: rss
+    url: https://rss.blog.naver.com/exhappyway.xml
+    kind_default: 경품·설문
+    sub_tag_default: 공공설문
+    config: {keyword_filter: [이벤트, 설문, 만족도, 퀴즈, 기프티콘, 추첨, 경품, 응모]}
+
+  - id: rss_kepco
+    name: 한국전력공사 공식블로그
+    track: public_rss
+    adapter: rss
+    url: https://rss.blog.naver.com/goodmorningkepco.xml
+    kind_default: 경품·설문
+    sub_tag_default: 공공설문
+    config: {keyword_filter: [이벤트, 설문, 만족도, 퀴즈, 기프티콘, 추첨, 경품, 응모]}
+
+  - id: rss_korailblog
+    name: 코레일 공식블로그
+    track: public_rss
+    adapter: rss
+    url: https://rss.blog.naver.com/korailblog.xml
+    kind_default: 경품·설문
+    sub_tag_default: 공공설문
+    config: {keyword_filter: [이벤트, 설문, 만족도, 퀴즈, 기프티콘, 추첨, 경품, 응모]}
+
+  - id: rss_ilovekwater
+    name: 한국수자원공사 공식블로그
+    track: public_rss
+    adapter: rss
+    url: https://rss.blog.naver.com/ilovekwater.xml
+    kind_default: 경품·설문
+    sub_tag_default: 공공설문
+    config: {keyword_filter: [이벤트, 설문, 만족도, 퀴즈, 기프티콘, 추첨, 경품, 응모]}
+
+  - id: rss_kisa118
+    name: KISA 한국인터넷진흥원
+    track: public_rss
+    adapter: rss
+    url: https://rss.blog.naver.com/kisa118.xml
+    kind_default: 경품·설문
+    sub_tag_default: 공공설문
+    config: {keyword_filter: [이벤트, 설문, 만족도, 퀴즈, 기프티콘, 추첨, 경품, 응모]}
+
+  - id: rss_blogfsc
+    name: 금융위원회 공식블로그
+    track: public_rss
+    adapter: rss
+    url: https://rss.blog.naver.com/blogfsc.xml
+    kind_default: 경품·설문
+    sub_tag_default: 공공설문
+    config: {keyword_filter: [이벤트, 설문, 만족도, 퀴즈, 기프티콘, 추첨, 경품, 응모]}
+
+  - id: rss_ntscafe
+    name: 국세청 공식블로그
+    track: public_rss
+    adapter: rss
+    url: https://rss.blog.naver.com/ntscafe.xml
+    kind_default: 경품·설문
+    sub_tag_default: 공공설문
+    config: {keyword_filter: [이벤트, 설문, 만족도, 퀴즈, 기프티콘, 추첨, 경품, 응모]}
+
+  - id: rss_k_customs
+    name: 관세청 공식블로그
+    track: public_rss
+    adapter: rss
+    url: https://rss.blog.naver.com/k_customs.xml
+    kind_default: 경품·설문
+    sub_tag_default: 공공설문
+    config: {keyword_filter: [이벤트, 설문, 만족도, 퀴즈, 기프티콘, 추첨, 경품, 응모]}
+
+  # ============================================================
+  # Track C. 실시간 커뮤니티 핫딜·쿠폰·선착순 (3개)
+  # ============================================================
+  - id: clien_jirum
+    name: 클리앙 알뜰구매
+    track: community
+    adapter: html_list
+    url: https://www.clien.net/service/board/jirum
+    kind_default: 경품·설문
+    sub_tag_default: 쿠폰·무료
+    config:
+      href_regex: '^/service/board/jirum/\d+'
+      keyword_filter: [무료, 0원, 기프티콘, 설문, 퀴즈, 이벤트, 쿠폰, 선착순, 증정, 페이, 포인트, 응모]
+      max_items: 20
+
+  - id: ruliweb_deal
+    name: 루리웹 핫딜·이벤트
+    track: community
+    adapter: html_list
+    url: https://bbs.ruliweb.com/market/board/1020
+    kind_default: 경품·설문
+    sub_tag_default: 쿠폰·무료
+    config:
+      href_regex: '/market/board/1020/read/\d+'
+      keyword_filter: [무료, 0원, 기프티콘, 설문, 퀴즈, 이벤트, 쿠폰, 선착순, 증정, 응모]
+      max_items: 20
+
+  - id: dealbada
+    name: 딜바다 국내핫딜
+    track: community
+    adapter: html_list
+    url: https://www.dealbada.com/bbs/board.php?bo_table=deal_domestic
+    kind_default: 경품·설문
+    sub_tag_default: 쿠폰·무료
+    config:
+      href_regex: 'bo_table=deal_domestic&wr_id=\d+'
+      keyword_filter: [무료, 0원, 기프티콘, 설문, 퀴즈, 이벤트, 쿠폰, 선착순, 증정, 응모]
+      max_items: 20
+
+  # ============================================================
+  # Track D. 구글 뉴스 RSS 검색 (6쿼리 · 무키) + 네이버/카카오 검색 API (2개)
+  # ============================================================
+  - id: gnews_survey
+    name: 구글뉴스·설문 기프티콘
+    track: search
+    adapter: rss
+    url: "https://news.google.com/rss/search?q=%EC%84%A4%EB%AC%B8%EC%A1%B0%EC%82%AC+%EA%B8%B0%ED%94%84%ED%8B%B0%EC%BD%98+%EC%9D%B4%EB%B2%A4%ED%8A%B8+when:7d&hl=ko&gl=KR&ceid=KR:ko"
+    kind_default: 경품·설문
+    sub_tag_default: 설문뉴스
+    config: {max_items: 12}
+
+  - id: gnews_satisfaction
+    name: 구글뉴스·만족도조사 스타벅스
+    track: search
+    adapter: rss
+    url: "https://news.google.com/rss/search?q=%EB%A7%8C%EC%A1%B1%EB%8F%84+%EC%A1%B0%EC%82%AC+%EC%8A%A4%ED%83%80%EB%B2%85%EC%8A%A4+%EC%B6%94%EC%B2%A8+when:7d&hl=ko&gl=KR&ceid=KR:ko"
+    kind_default: 경품·설문
+    sub_tag_default: 설문뉴스
+    config: {max_items: 10}
+
+  - id: gnews_quiz
+    name: 구글뉴스·초성퀴즈 경품
+    track: search
+    adapter: rss
+    url: "https://news.google.com/rss/search?q=%EC%B4%88%EC%84%B1%ED%80%B4%EC%A6%88+%EC%9D%B4%EB%B2%A4%ED%8A%B8+%EA%B8%B0%ED%94%84%ED%8B%B0%EC%BD%98+when:7d&hl=ko&gl=KR&ceid=KR:ko"
+    kind_default: 경품·설문
+    sub_tag_default: 퀴즈
+    config: {max_items: 10}
+
+  - id: gnews_suwon
+    name: 구글뉴스·수원 이벤트
+    track: search
+    adapter: rss
+    url: "https://news.google.com/rss/search?q=%EC%88%98%EC%9B%90%EC%8B%9C+%EC%9D%B4%EB%B2%A4%ED%8A%B8+%EA%B8%B0%ED%94%84%ED%8B%B0%EC%BD%98+OR+%EC%84%A4%EB%AC%B8+when:14d&hl=ko&gl=KR&ceid=KR:ko"
+    kind_default: 경품·설문
+    sub_tag_default: 수원공공
+    config: {max_items: 10}
+
+  - id: gnews_gg
+    name: 구글뉴스·경기도 이벤트
+    track: search
+    adapter: rss
+    url: "https://news.google.com/rss/search?q=%EA%B2%BD%EA%B8%B0%EB%8F%84+%EC%9D%B4%EB%B2%A4%ED%8A%B8+%EA%B8%B0%ED%94%84%ED%8B%B0%EC%BD%98+OR+%EC%84%A4%EB%AC%B8+when:14d&hl=ko&gl=KR&ceid=KR:ko"
+    kind_default: 경품·설문
+    sub_tag_default: 공공설문
+    config: {max_items: 10}
+
+  - id: gnews_coupon
+    name: 구글뉴스·선착순 무료쿠폰
+    track: search
+    adapter: rss
+    url: "https://news.google.com/rss/search?q=%EC%84%A0%EC%B0%A9%EC%88%9C+%EB%AC%B4%EB%A3%8C+%EC%BF%A0%ED%8F%B0+%EA%B8%B0%ED%94%84%ED%8B%B0%EC%BD%98+when:7d&hl=ko&gl=KR&ceid=KR:ko"
+    kind_default: 경품·설문
+    sub_tag_default: 쿠폰·무료
+    config: {max_items: 10}
+
+  - id: naver_search_api
+    name: 네이버 오픈API 다이렉트폼
+    track: search
+    adapter: search_api
+    url: https://openapi.naver.com/v1/search/blog.json
+    kind_default: 경품·설문
+    sub_tag_default: 다이렉트폼
+    config:
+      provider: naver
+      queries:
+        - '"docs.google.com/forms" 기프티콘'
+        - '"naver.me" 설문조사 스타벅스'
+        - '"form.naver.com" 이벤트 추첨'
+        - '"moaform.com" 기프티콘'
+        - '초성퀴즈 정답 기프티콘 이벤트'
+        - '수원 무료 체험단 모집'
+
+  - id: kakao_search_api
+    name: 카카오 검색API 다이렉트폼
+    track: search
+    adapter: search_api
+    url: https://dapi.kakao.com/v2/search/blog
+    kind_default: 경품·설문
+    sub_tag_default: 다이렉트폼
+    config:
+      provider: kakao
+      queries:
+        - '구글폼 설문조사 기프티콘 이벤트'
+        - '네이버폼 만족도 조사 스타벅스'
+        - '수원 체험단 무료 모집'
+
+  # ============================================================
+  # Track E. 체험단 통합 & 개별 플랫폼 — 수원 방문형 + 전국 배송형 (12개)
+  # ============================================================
+  - id: reviewkok
+    name: 리뷰콕 (체험단 통합메타)
+    track: experience
+    adapter: html_list
+    url: https://reviewkok.co.kr/
+    kind_default: 체험단
+    sub_tag_default: 체험단
+    config:
+      href_regex: '(productDetail|campaign|cp/\?id|item\.php|product/)'
+      max_items: 35
+
+  - id: reviewnote
+    name: 리뷰노트
+    track: experience
+    adapter: html_list
+    url: https://www.reviewnote.co.kr/campaigns?search=%EC%88%98%EC%9B%90
+    kind_default: 체험단
+    sub_tag_default: 체험단
+    config:
+      href_regex: '^/campaigns/\d+'
+      max_items: 35
+
+  - id: gangnam
+    name: 강남맛집
+    track: experience
+    adapter: html_list
+    url: https://xn--939au0g4vj8sq.net/cp/?s=%EC%88%98%EC%9B%90
+    kind_default: 체험단
+    sub_tag_default: 체험단
+    config:
+      href_regex: '/cp/\?id=\d+'
+      max_items: 30
+
+  - id: reviewplace
+    name: 리뷰플레이스
+    track: experience
+    adapter: html_list
+    url: https://www.reviewplace.co.kr/pr/?grp=today
+    kind_default: 체험단
+    sub_tag_default: 체험단
+    config:
+      href_regex: '/pr/\?id=\d+'
+      max_items: 30
+
+  - id: 4blog
+    name: 포블로그
+    track: experience
+    adapter: html_list
+    url: https://4blog.net/list/all
+    kind_default: 체험단
+    sub_tag_default: 체험단
+    config:
+      href_regex: '^/campaign/\d+'
+      max_items: 30
+
+  - id: modublog
+    name: 모두의블로그
+    track: experience
+    adapter: html_list
+    url: https://www.modublog.co.kr/
+    kind_default: 체험단
+    sub_tag_default: 체험단
+    config:
+      href_regex: '/product/\d+'
+      max_items: 30
+
+  - id: cometoplay
+    name: 놀러와체험단
+    track: experience
+    adapter: html_list
+    url: https://www.cometoplay.kr/
+    kind_default: 체험단
+    sub_tag_default: 체험단
+    config:
+      href_regex: 'item\.php\?it_id=\d+'
+      max_items: 30
+
+  - id: mrblog
+    name: 미블
+    track: experience
+    adapter: html_list
+    url: https://www.mrblog.net/
+    kind_default: 체험단
+    sub_tag_default: 체험단
+    config:
+      href_regex: '/campaigns/\d+|/campaign/\d+|cp_id=\d+'
+      max_items: 25
+
+  - id: ringble
+    name: 링블
+    track: experience
+    adapter: html_list
+    url: https://www.ringble.co.kr/
+    kind_default: 체험단
+    sub_tag_default: 체험단
+    config:
+      href_regex: '/campaign/\d+|/campaigns/\d+|/product/\d+'
+      max_items: 25
+
+  - id: storyn
+    name: 스토리앤
+    track: experience
+    adapter: html_list
+    url: https://storyn.kr/review_campaign_list.php
+    kind_default: 체험단
+    sub_tag_default: 체험단
+    config:
+      href_regex: 'campaign_view|cp_id=\d+|product_view'
+      max_items: 25
+
+  - id: ohmyblog
+    name: 오마이블로그
+    track: experience
+    adapter: html_list
+    url: https://www.ohmyblog.co.kr/
+    kind_default: 체험단
+    sub_tag_default: 체험단
+    config:
+      href_regex: 'productDetail\.apsl\?app_seq=\d+|/campaign/'
+      max_items: 25
+
+  - id: supermembers
+    name: 슈퍼멤버스
+    track: experience
+    adapter: html_list
+    url: https://www.supermembers.co.kr/
+    kind_default: 체험단
+    sub_tag_default: 체험단
+    config:
+      href_regex: '/campaign/|/campaigns/'
+      max_items: 20

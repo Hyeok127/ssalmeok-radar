@@ -1,0 +1,10 @@
+{
+  "name": "쌀먹 레이더 · 오늘의 경품·설문·체험단",
+  "short_name": "쌀먹레이더",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#05090c",
+  "theme_color": "#05090c",
+  "lang": "ko",
+  "icons": []
+}

@@ -1,0 +1,12 @@
+.venv/
+__pycache__/
+*.pyc
+data/
+dist/
+*.db
+*.db-shm
+*.db-wal
+*.zip
+.env
+.DS_Store
+ssalmeok-radar-muse.html
